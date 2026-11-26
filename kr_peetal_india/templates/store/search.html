@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search: {{ query }} | KR Peetal INDIA{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px 60px;">
+
+  <div style="text-align: center; margin-bottom: 35px;">
+    <h1 class="font-serif" style="font-size: 36px; color: var(--blue-deep); margin-bottom: 8px;">
+      {% if query %}Results for "{{ query }}"{% else %}Search Products{% endif %}
+    </h1>
+    <p style="color: var(--text-secondary); font-size: 14.5px;">
+      {% if query %}Found {{ product_count }} authentic brass items matching your search.{% else %}Search our pure brass collection by item name or category.{% endif %}
+    </p>
+
+    <!-- Search input -->
+    <div style="max-width: 500px; margin: 20px auto 0;">
+      <form action="{% url 'search' %}" method="GET" class="search-bar" style="background: #fff;">
+        <input 
+          type="text" 
+          name="q" 
+          class="search-input" 
+          placeholder="Search brass kalash, diya, glasses, thali..." 
+          value="{{ query }}"
+        >
+        <button type="submit" class="search-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        <div class="product-card">
+          <div class="card-image-wrap">
+            {% if product.discount_percentage > 0 %}
+              <div class="card-badge-discount">-{{ product.discount_percentage }}%</div>
+            {% endif %}
+            <a href="{% url 'product_detail' product.slug %}">
+              <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-thumb">
+            </a>
+          </div>
+          <div class="card-body">
+            <div class="card-category">{{ product.category.name }}</div>
+            <h3 class="card-title">
+              <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+            </h3>
+            <div class="card-spec">{{ product.subtitle_spec }}</div>
+            <div class="card-price-row">
+              <span class="price-current">₹{{ product.price }}</span>
+              {% if product.original_price > product.price %}
+                <span class="price-original">₹{{ product.original_price }}</span>
+              {% endif %}
+            </div>
+            <button type="button" class="btn-make-yours js-add-to-cart" data-product-id="{{ product.id }}">
+              Make It Yours
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="text-align: center; padding: 60px 20px; background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+      <h3 class="font-serif" style="font-size: 22px; color: var(--maroon-primary); margin-bottom: 8px;">No matching items found</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">Try searching for "kalash", "diya", "glass", or "thali".</p>
+      <a href="{% url 'shop' %}" class="btn-primary-gold">Browse Complete Collection</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

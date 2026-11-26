@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}KR Peetal INDIA | Sacred Handmade Brass for Pooja, Mandir & Traditions{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION (Matching User's Reference Screenshot) -->
+<section class="hero-section">
+  <div class="container hero-container">
+    <div class="hero-content">
+      
+      <!-- Kr Peetal Logo in Hero Page (Clean Transparent Background - No White Box) -->
+      <div class="hero-logo-wrapper">
+        <img src="{% static 'images/logo_transparent.png' %}" alt="KR Peetal INDIA" class="hero-brand-logo">
+      </div>
+
+      <!-- Golden Floret Divider -->
+      <div class="hero-ornament-divider">
+        <span class="ornament-line"></span>
+        <span class="ornament-floret">✦</span>
+        <span class="ornament-line"></span>
+      </div>
+
+      <!-- Hero Heading -->
+      <h1 class="hero-title">
+        Crafting <span class="sacred">Sacred</span><br>
+        Traditions <span class="pure-brass">in Pure Brass</span>
+      </h1>
+
+      <p class="hero-desc">
+        Premium handmade brass for pooja, rituals, the home temple and gifting.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="{% url 'shop' %}" class="btn-primary-gold">
+          <span>Shop the Collection</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <a href="#our-craft" class="btn-secondary-outline">
+          <span>Our Artisan Craft</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 4 TRUST BADGES STRIP (Matching Screenshot 1) -->
+<section class="trust-badges-strip">
+  <div class="container">
+    <div class="trust-badges-grid">
+      <div class="trust-badge-item">
+        <div class="trust-badge-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="trust-badge-text">
+          Premium Quality<br>Brass
+        </div>
+      </div>
+      <div class="trust-badge-item">
+        <div class="trust-badge-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+        <div class="trust-badge-text">
+          Traditional<br>Designs
+        </div>
+      </div>
+      <div class="trust-badge-item">
+        <div class="trust-badge-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+          </svg>
+        </div>
+        <div class="trust-badge-text">
+          Handcrafted<br>with Care
+        </div>
+      </div>
+      <div class="trust-badge-item">
+        <div class="trust-badge-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 12 20 22 4 22 4 12"></polyline>
+            <rect x="2" y="7" width="20" height="5"></rect>
+            <line x1="12" y1="22" x2="12" y2="7"></line>
+            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+          </svg>
+        </div>
+        <div class="trust-badge-text">
+          Perfect for Every<br>Occasion
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED COLLECTION (Matching Reference Screenshot 1) -->
+<section style="padding: 55px 0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-ornament">✦</div>
+      <h2 class="section-title">Premium Brass Pooja Essentials</h2>
+      <p class="section-subtitle">Tradition crafted for every home</p>
+    </div>
+
+    <!-- Category Filter Pills (Shop All in Brand Red) -->
+    <div class="category-filter-bar">
+      <a href="{% url 'shop' %}" class="category-pill active">Shop All</a>
+      <a href="{% url 'shop' %}?sort=newest" class="category-pill">New Arrivals</a>
+      <a href="{% url 'shop' %}?sort=bestseller" class="category-pill">Best Sellers</a>
+      {% for cat in categories %}
+        <a href="{% url 'shop' %}?category={{ cat.slug }}" class="category-pill">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+
+    <!-- Products Grid (Matches Screenshot 1 Card Layout) -->
+    <div class="product-grid">
+      {% for product in featured_products %}
+        <div class="product-card">
+          <div class="card-image-wrap">
+            {% if product.discount_percentage > 0 %}
+              <div class="card-badge-discount">-{{ product.discount_percentage }}%</div>
+            {% endif %}
+            {% if product.is_new %}
+              <div class="card-badge-new">NEW</div>
+            {% elif product.is_bestseller %}
+              <div class="card-badge-new" style="background: var(--blue-primary);">BESTSELLER</div>
+            {% endif %}
+
+            <a href="{% url 'product_detail' product.slug %}" style="display:flex; justify-content:center; width:100%; height:100%; align-items:center;">
+              <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-thumb" loading="lazy">
+            </a>
+          </div>
+          <div class="card-body">
+            <div class="card-category">{{ product.category.name }}</div>
+            <h3 class="card-title">
+              <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+            </h3>
+            <div class="card-spec">{{ product.subtitle_spec }}</div>
+            <div class="card-price-row">
+              <span class="price-current">₹{{ product.price }}</span>
+              {% if product.original_price > product.price %}
+                <span class="price-original">₹{{ product.original_price }}</span>
+              {% endif %}
+            </div>
+            <button 
+              type="button" 
+              class="btn-make-yours js-add-to-cart" 
+              data-product-id="{{ product.id }}"
+              title="Add to Sacred Bag"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+              <span>Make It Yours</span>
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 40px;">
+      <a href="{% url 'shop' %}" class="btn-primary-gold" style="padding: 12px 36px;">
+        View Complete Collection (21 Items)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- OUR CRAFT SECTION (Screenshot 2) -->
+<section id="our-craft" class="our-craft-section">
+  <div class="container">
+    <div class="craft-tag">OUR CRAFT</div>
+    <h2 class="craft-title">Why choose Kr Peetal INDIA?</h2>
+
+    <div class="craft-grid">
+      <div class="craft-image-frame">
+        <img src="{% static 'images/artisan-craft.jpg' %}" alt="Master artisan hammering brass kalash" class="craft-artisan-img">
+      </div>
+      <div class="craft-pillars-grid">
+        <div class="craft-pillar-item">
+          <div class="craft-pillar-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 3h12l4 6-10 12L2 9z"></path>
+            </svg>
+          </div>
+          <h3 class="craft-pillar-heading">Pure Brass Material</h3>
+          <p class="craft-pillar-desc">
+            Made from quality brass that holds its weight, shine and sanctity for years.
+          </p>
+        </div>
+
+        <div class="craft-pillar-item">
+          <div class="craft-pillar-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+            </svg>
+          </div>
+          <h3 class="craft-pillar-heading">Handmade</h3>
+          <p class="craft-pillar-desc">
+            Shaped and finished by skilled artisans, so every piece carries a human touch.
+          </p>
+        </div>
+
+        <div class="craft-pillar-item">
+          <div class="craft-pillar-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l2.4 7.4h7.6l-6.1 4.5 2.3 7.1-6.2-4.6-6.2 4.6 2.3-7.1-6.1-4.5h7.6z"></path>
+            </svg>
+          </div>
+          <h3 class="craft-pillar-heading">Premium Finish</h3>
+          <p class="craft-pillar-desc">
+            Carefully polished for a warm golden glow that suits any mandir.
+          </p>
+        </div>
+
+        <div class="craft-pillar-item">
+          <div class="craft-pillar-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="10" width="18" height="11" rx="2"></rect>
+              <path d="M3 10l9-7 9 7"></path>
+              <line x1="12" y1="21" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <h3 class="craft-pillar-heading">Ideal for Temple & Home</h3>
+          <p class="craft-pillar-desc">
+            Designed for daily puja, festivals, ceremonies and graceful décor.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOMER TRUST BANNER (Royal Blue with Crimson Red Accent Line) -->
+<section class="customer-trust-banner">
+  <div class="container">
+    <div class="trust-subtag">CUSTOMER TRUST</div>
+    <div class="trust-heading">
+      Built on quality. <span class="rooted">Rooted in tradition.</span>
+    </div>
+    <div class="trust-caption">
+      Trusted by families across India.
+    </div>
+  </div>
+</section>
+
+{% endblock %}

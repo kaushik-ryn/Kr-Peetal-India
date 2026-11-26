@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Your Sacred Bag | KR Peetal INDIA{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 30px 20px 70px;">
+
+  <!-- Back Navigation -->
+  <div style="margin-bottom: 24px;">
+    <a href="{% url 'shop' %}" class="btn-back-nav">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>← Back to Pure Brass Collection</span>
+    </a>
+  </div>
+
+  <div style="text-align: center; margin-bottom: 35px;">
+    <h1 class="font-serif" style="font-size: 36px; color: var(--blue-deep); margin-bottom: 6px;">Your Sacred Bag</h1>
+    <p style="color: var(--text-secondary); font-size: 14.5px;">Review your chosen pure brass items before proceeding to checkout.</p>
+  </div>
+
+  {% if cart_items %}
+    <div style="display: grid; grid-template-columns: 1.8fr 1fr; gap: 35px; align-items: start;">
+      
+      <!-- Cart Items Table -->
+      <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+        {% for item in cart_items %}
+          <div class="cart-page-row" id="cart-page-row-{{ item.id }}" style="display: flex; gap: 18px; padding: 20px 0; border-bottom: 1px solid var(--border-light); align-items: center; transition: var(--transition);">
+            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" style="width: 80px; height: 80px; object-fit: contain; background: var(--bg-primary); border-radius: var(--radius-sm); padding: 6px;">
+            <div style="flex: 1;">
+              <div style="font-size: 11px; font-weight: 700; color: var(--gold-dark); text-transform: uppercase;">{{ item.product.category.name }}</div>
+              <h3 class="font-serif" style="font-size: 18px; font-weight: 600; color: #2C2420; margin-bottom: 4px;">
+                <a href="{% url 'product_detail' item.product.slug %}">{{ item.product.name }}</a>
+              </h3>
+              <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">{{ item.product.subtitle_spec }}</div>
+              <div style="font-weight: 700; color: var(--red-primary);">₹{{ item.product.price }}</div>
+            </div>
+            
+            <!-- Quantity Controls -->
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div class="drawer-qty-stepper">
+                <button type="button" class="drawer-qty-btn" onclick="updateCartQuantity('{{ item.id }}', 'decrease')" aria-label="Decrease quantity">−</button>
+                <span class="drawer-qty-val" id="cart-page-qty-{{ item.id }}">{{ item.quantity }}</span>
+                <button type="button" class="drawer-qty-btn" onclick="updateCartQuantity('{{ item.id }}', 'increase')" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            <!-- Item Total & Remove -->
+            <div style="text-align: right; min-width: 90px;">
+              <div id="cart-page-rowtotal-{{ item.id }}" style="font-weight: 700; font-size: 16px; color: #1F1916;">₹{{ item.subtotal }}</div>
+              <button type="button" class="drawer-remove-btn" onclick="updateCartQuantity('{{ item.id }}', 'remove')" style="margin-top: 6px;">
+                Remove
+              </button>
+            </div>
+          </div>
+        {% endfor %}
+
+        <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+          <a href="{% url 'shop' %}" style="font-size: 13.5px; font-weight: 600; color: var(--blue-primary); display: flex; align-items: center; gap: 6px;">
+            ← Continue Shopping
+          </a>
+        </div>
+      </div>
+
+      <!-- Order Summary Card -->
+      <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 26px; box-shadow: var(--shadow-sm); position: sticky; top: 90px;">
+        <h2 class="font-serif" style="font-size: 22px; color: var(--blue-deep); margin-bottom: 18px;">Order Summary</h2>
+        
+        <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 12px; color: var(--text-secondary);">
+          <span>Items Subtotal</span>
+          <span id="cart-page-subtotal" style="font-weight: 600; color: var(--text-primary);">₹{{ subtotal }}</span>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 16px; color: var(--text-secondary);">
+          <span>Sacred Delivery</span>
+          <span style="color: #15803d; font-weight: 600;">FREE</span>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 14px; margin-bottom: 22px; display: flex; justify-content: space-between; font-size: 18px; font-weight: 700;">
+          <span>Total Amount</span>
+          <span id="cart-page-total" style="color: var(--red-primary);">₹{{ total }}</span>
+        </div>
+
+        <div style="background: var(--gold-soft); border-left: 3px solid var(--gold-primary); padding: 10px 14px; font-size: 12px; color: #4A391A; margin-bottom: 20px; border-radius: 4px;">
+          ✦ Delivered with protective ritual packaging across India.
+        </div>
+
+        <a href="{% url 'checkout' %}" class="btn-make-yours" style="padding: 14px; font-size: 15px; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <span>Proceed to Checkout</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  {% else %}
+    <div style="text-align: center; padding: 70px 20px; background: #FFFFFF; border-radius: var(--radius-md); border: 1px solid var(--border-color); max-width: 600px; margin: 0 auto;">
+      <div style="font-size: 46px; margin-bottom: 12px;">🪔</div>
+      <h2 class="font-serif" style="font-size: 26px; color: var(--blue-deep); margin-bottom: 10px;">Your sacred bag is empty</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 14.5px;">Add traditional pure brass kalash, diya, thalis and accessories to begin your order.</p>
+      <a href="{% url 'shop' %}" class="btn-primary-gold" style="padding: 12px 32px;">Explore The Collection →</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

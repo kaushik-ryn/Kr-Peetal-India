@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | KR Peetal INDIA{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 30px 20px 70px;">
+
+  <!-- Back Navigation Bar -->
+  <div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+    <a href="{% url 'cart' %}" class="btn-back-nav" id="checkout-back-to-cart">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>← Back to Sacred Bag</span>
+    </a>
+    <a href="{% url 'shop' %}" style="font-size: 13.5px; color: var(--blue-primary); font-weight: 600; text-decoration: underline;">
+      + Add more brass essentials from shop
+    </a>
+  </div>
+
+  <div style="text-align: center; margin-bottom: 35px;">
+    <h1 class="font-serif" style="font-size: 36px; color: var(--blue-deep); margin-bottom: 6px;">Secure Sacred Checkout</h1>
+    <p style="color: var(--text-secondary); font-size: 14.5px;">Enter your delivery address to proceed to payment.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1.6fr 1fr; gap: 40px; align-items: start;">
+    
+    <!-- Delivery Address Form -->
+    <div class="form-card">
+      <h2 class="font-serif" style="font-size: 22px; color: var(--blue-deep); margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+        1. Delivery & Contact Details
+      </h2>
+
+      {% if saved_addresses %}
+        <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-sm); margin-bottom: 20px; border: 1px solid var(--border-color);">
+          <div style="font-size: 12px; font-weight: 700; color: var(--gold-dark); text-transform: uppercase; margin-bottom: 8px;">Saved Address Detected</div>
+          <div style="font-size: 13.5px; color: var(--text-primary);">
+            {{ saved_addresses.0.full_name }} — {{ saved_addresses.0.address_line1 }}, {{ saved_addresses.0.city }} ({{ saved_addresses.0.postal_code }})
+          </div>
+        </div>
+      {% endif %}
+
+      <form action="{% url 'checkout' %}" method="POST">
+        {% csrf_token %}
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            {{ form.full_name }}
+            {{ form.full_name.errors }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            {{ form.phone }}
+            {{ form.phone.errors }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address (for Order Updates & Tracking) *</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Address Line 1 (Flat/House No., Street) *</label>
+          {{ form.address_line1 }}
+          {{ form.address_line1.errors }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Address Line 2 (Apartment, Landmark - Optional)</label>
+          {{ form.address_line2 }}
+          {{ form.address_line2.errors }}
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            {{ form.city }}
+            {{ form.city.errors }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">State *</label>
+            {{ form.state }}
+            {{ form.state.errors }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Code *</label>
+            {{ form.postal_code }}
+            {{ form.postal_code.errors }}
+          </div>
+        </div>
+
+        {% if request.user.is_authenticated %}
+          <div style="margin-top: 10px; margin-bottom: 20px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-secondary); cursor: pointer;">
+              {{ form.save_address }}
+              Save this address to my account for future orders
+            </label>
+          </div>
+        {% endif %}
+
+        <!-- Form Action Buttons with Clear Back Button -->
+        <div style="display: flex; gap: 14px; margin-top: 20px; align-items: center; flex-wrap: wrap;">
+          <a href="{% url 'cart' %}" class="btn-secondary-outline" style="padding: 13px 20px; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+            ← Back to Bag
+          </a>
+          <button type="submit" class="btn-make-yours" style="flex: 1; min-width: 220px; padding: 14px 24px; font-size: 15px; margin: 0;">
+            Proceed to Secure Payment →
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Order Summary Column -->
+    <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 26px; box-shadow: var(--shadow-sm); position: sticky; top: 90px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+        <h2 class="font-serif" style="font-size: 22px; color: var(--blue-deep); margin: 0;">
+          Order Breakdown
+        </h2>
+        <a href="{% url 'cart' %}" style="font-size: 12.5px; color: var(--blue-primary); text-decoration: underline; font-weight: 600;">
+          Edit Bag
+        </a>
+      </div>
+
+      <div style="max-height: 280px; overflow-y: auto; margin-bottom: 16px;">
+        {% for item in cart_items %}
+          <div style="display: flex; gap: 12px; margin-bottom: 14px; align-items: center;">
+            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" style="width: 50px; height: 50px; object-fit: contain; background: var(--bg-primary); border-radius: 4px; padding: 4px;">
+            <div style="flex: 1;">
+              <div style="font-size: 13.5px; font-weight: 600; color: var(--text-primary); line-height: 1.2;">{{ item.product.name }}</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Qty: {{ item.quantity }} × ₹{{ item.product.price }}</div>
+            </div>
+            <div style="font-weight: 700; font-size: 14px;">₹{{ item.subtotal }}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div style="border-top: 1px solid var(--border-light); padding-top: 12px;">
+        <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--text-secondary);">
+          <span>Subtotal</span>
+          <span>₹{{ subtotal }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 12px; color: var(--text-secondary);">
+          <span>Delivery</span>
+          <span style="color: #15803d; font-weight: 600;">FREE</span>
+        </div>
+        <div style="border-top: 1px solid var(--border-color); padding-top: 12px; display: flex; justify-content: space-between; font-size: 18px; font-weight: 700;">
+          <span>Total</span>
+          <span style="color: var(--red-primary);">₹{{ total_amount }}</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; padding: 12px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-size: 12px; color: var(--text-secondary);">
+        <strong>Razorpay Secure:</strong> Supports UPI (GPay, PhonePe, Paytm), NetBanking, Credit/Debit Cards, & Wallets.
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

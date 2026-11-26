@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pay with Razorpay | KR Peetal INDIA{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 30px 20px 80px; max-width: 650px;">
+
+  <!-- Top Back Navigation -->
+  <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+    <a href="{% url 'checkout' %}" class="btn-back-nav" id="payment-back-to-checkout">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>← Back to Delivery Details</span>
+    </a>
+    <a href="{% url 'cart' %}" style="font-size: 13px; color: var(--blue-primary); text-decoration: underline; font-weight: 500;">
+      View Bag Items
+    </a>
+  </div>
+
+  <div class="form-card" style="text-align: center; padding: 40px 30px;">
+    
+    <div style="width: 60px; height: 60px; background: var(--blue-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--blue-primary); font-size: 26px;">
+      ✦
+    </div>
+
+    <h1 class="font-serif" style="font-size: 30px; color: var(--blue-deep); margin-bottom: 8px;">
+      Complete Your Sacred Payment
+    </h1>
+    <p style="color: var(--text-secondary); font-size: 14.5px; margin-bottom: 24px;">
+      Order Ref: <strong>#{{ order.order_number }}</strong>
+    </p>
+
+    <!-- Payment Amount Card -->
+    <div style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 28px;">
+      <div style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Amount Payable</div>
+      <div style="font-size: 34px; font-weight: 700; color: var(--red-primary); margin: 6px 0;">₹{{ order.total_amount }}</div>
+      <div style="font-size: 12.5px; color: #166534; font-weight: 600;">Includes Free Express Delivery across India</div>
+    </div>
+
+    <!-- Razorpay Checkout Trigger -->
+    <div style="margin-bottom: 20px;">
+      <button id="rzp-button" class="btn-make-yours" style="padding: 15px 30px; font-size: 16px; width: 100%;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+          <line x1="1" y1="10" x2="23" y2="10"></line>
+        </svg>
+        <span>Pay ₹{{ order.total_amount }} with Razorpay</span>
+      </button>
+    </div>
+
+    <!-- Hidden Form for Payment Verification Submission -->
+    <form id="payment-verify-form" action="{% url 'verify_payment' %}" method="POST" style="display: none;">
+      {% csrf_token %}
+      <input type="hidden" name="order_id" value="{{ order.id }}">
+      <input type="hidden" name="razorpay_order_id" id="verify-order-id" value="{{ razorpay_order_id }}">
+      <input type="hidden" name="razorpay_payment_id" id="verify-payment-id" value="">
+      <input type="hidden" name="razorpay_signature" id="verify-signature" value="">
+    </form>
+
+    <!-- Test Mode Notice & Quick Test Simulator -->
+    <div style="border-top: 1px solid var(--border-color); padding-top: 20px; margin-top: 24px; text-align: center;">
+      <div style="display: inline-block; background: #FEF3C7; color: #92400E; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; margin-bottom: 10px;">
+        Razorpay Sandbox / Test Mode
+      </div>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+        Testing without live card? You can simulate instant test approval below:
+      </p>
+      <button type="button" id="simulate-test-pay-btn" class="btn-secondary-outline" style="font-size: 13px; padding: 8px 18px;">
+        ✓ Simulate Successful Test Payment
+      </button>
+    </div>
+
+    <!-- Secondary Back / Return Options -->
+    <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px; align-items: center;">
+      <a href="{% url 'checkout' %}" class="btn-secondary-outline" style="width: 100%; text-align: center; padding: 11px 18px; font-size: 13.5px; text-decoration: none;">
+        ← Return to Edit Delivery Details
+      </a>
+      <a href="{% url 'shop' %}" style="font-size: 12.5px; color: var(--text-muted); text-decoration: underline; margin-top: 4px;">
+        Cancel & Return to Store
+      </a>
+    </div>
+
+    <div style="font-size: 12px; color: var(--text-muted); margin-top: 20px;">
+      🔒 256-bit SSL Encrypted Payment Gateway. KR Peetal INDIA never stores your card details.
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Razorpay Checkout Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const options = {
+    "key": "{{ razorpay_key_id }}",
+    "amount": "{{ razorpay_amount }}",
+    "currency": "{{ razorpay_currency }}",
+    "name": "KR Peetal INDIA",
+    "description": "Sacred Brass Pooja Essentials (Order #{{ order.order_number }})",
+    "image": "{% static 'images/logo_transparent.png' %}",
+    "order_id": "{{ razorpay_order_id }}",
+    "handler": function (response) {
+      document.getElementById('verify-payment-id').value = response.razorpay_payment_id;
+      document.getElementById('verify-order-id').value = response.razorpay_order_id;
+      document.getElementById('verify-signature').value = response.razorpay_signature;
+      document.getElementById('payment-verify-form').submit();
+    },
+    "prefill": {
+      "name": "{{ order.full_name }}",
+      "email": "{{ order.email }}",
+      "contact": "{{ order.phone }}"
+    },
+    "theme": {
+      "color": "#1E3A8A"
+    }
+  };
+
+  const rzpBtn = document.getElementById('rzp-button');
+  if (rzpBtn) {
+    rzpBtn.onclick = function (e) {
+      e.preventDefault();
+      try {
+        const rzp1 = new Razorpay(options);
+        rzp1.open();
+      } catch (err) {
+        console.warn('Razorpay script modal error (offline or sandbox):', err);
+        // Fallback prompt for test sandbox
+        simulateTestPayment();
+      }
+    };
+  }
+
+  // Quick Test Simulator Button
+  const testBtn = document.getElementById('simulate-test-pay-btn');
+  function simulateTestPayment() {
+    const randomPayId = 'pay_test_' + Math.random().toString(36).substr(2, 9);
+    const testSignature = 'sig_test_' + Math.random().toString(36).substr(2, 16);
+    document.getElementById('verify-payment-id').value = randomPayId;
+    document.getElementById('verify-signature').value = testSignature;
+    document.getElementById('payment-verify-form').submit();
+  }
+
+  if (testBtn) {
+    testBtn.onclick = function () {
+      simulateTestPayment();
+    };
+  }
+});
+</script>
+{% endblock %}

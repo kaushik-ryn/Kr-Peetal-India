@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | KR Peetal INDIA Pure Brass{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 30px 20px 60px;">
+
+  <!-- Breadcrumbs -->
+  <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">
+    <a href="{% url 'home' %}">Home</a> &nbsp;/&nbsp;
+    <a href="{% url 'shop' %}">Shop</a> &nbsp;/&nbsp;
+    <a href="{% url 'shop' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> &nbsp;/&nbsp;
+    <span style="color: var(--text-primary); font-weight: 500;">{{ product.name }}</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: start; margin-bottom: 60px;">
+    
+    <!-- Product Image Showcase -->
+    <div>
+
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" style="max-height: 420px; margin: 0 auto; object-fit: contain;">
+    </div>
+
+    <!-- Product Details & Actions -->
+    <div>
+      <div class="card-category" style="font-size: 13px; margin-bottom: 6px; color: var(--gold-dark);">{{ product.category.name }}</div>
+      <h1 class="font-serif" style="font-size: 38px; color: var(--blue-deep); line-height: 1.2; margin-bottom: 8px;">
+        {{ product.name }}
+      </h1>
+      <div style="font-size: 15px; color: var(--text-secondary); margin-bottom: 18px;">
+        {{ product.subtitle_spec }}
+      </div>
+
+      <!-- Pricing -->
+      <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
+        <span style="font-size: 32px; font-weight: 700; color: #0F172A;">₹{{ product.price }}</span>
+        {% if product.original_price > product.price %}
+          <span style="font-size: 18px; color: var(--text-muted); text-decoration: line-through;">₹{{ product.original_price }}</span>
+          <span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: var(--red-primary); padding: 3px 9px; border-radius: 4px;">
+            Save ₹{{ product.original_price|floatformat:0|add:"-product.price" }} ({{ product.discount_percentage }}% OFF)
+          </span>
+        {% endif %}
+      </div>
+
+      <!-- Stock & Delivery Status -->
+      <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; font-size: 13.5px;">
+        <div style="color: #15803d; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+          <span style="width: 8px; height: 8px; background: #15803d; border-radius: 50%;"></span>
+          In Stock (Ready to dispatch)
+        </div>
+        <div style="color: var(--text-secondary);">
+          ✦ Free Express Delivery across India
+        </div>
+      </div>
+
+      <!-- Add to Cart Form -->
+      <form action="{% url 'add_to_cart' %}" method="POST" style="margin-bottom: 30px;">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
+          <label style="font-size: 13.5px; font-weight: 600; color: var(--text-primary);">Quantity:</label>
+          <div style="display: inline-flex; align-items: center; border: 1px solid var(--border-color); border-radius: 4px; background: #fff;">
+            <button type="button" class="qty-btn" onclick="let q=document.getElementById('p-qty'); if(q.value>1) q.value--;">−</button>
+            <input type="number" id="p-qty" name="quantity" value="1" min="1" max="{{ product.stock }}" style="width: 48px; border: none; text-align: center; font-weight: 600; outline: none;">
+            <button type="button" class="qty-btn" onclick="let q=document.getElementById('p-qty'); q.value++;">+</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+          <button type="submit" class="btn-make-yours" style="flex: 1; min-width: 170px; padding: 14px 20px; font-size: 15px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span>Make It Yours</span>
+          </button>
+          <button type="button" onclick="buyNowDirect('{{ product.id }}')" class="btn-primary-gold" style="flex: 1; min-width: 170px; padding: 14px 20px; font-size: 15px; justify-content: center; text-align: center; border-radius: var(--radius-sm);">
+            <span>Buy It Now →</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Key Specifications Table -->
+      <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 16px 20px; margin-bottom: 25px;">
+        <div style="font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 10px;">
+          PRODUCT SPECIFICATIONS
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;">
+          <div><strong style="color: var(--text-primary);">Material:</strong> {{ product.material }}</div>
+          <div><strong style="color: var(--text-primary);">Craft:</strong> Hand-turned & Hammered</div>
+          {% if product.dimensions %}
+            <div><strong style="color: var(--text-primary);">Dimensions:</strong> {{ product.dimensions }}</div>
+          {% endif %}
+          {% if product.weight %}
+            <div><strong style="color: var(--text-primary);">Weight:</strong> {{ product.weight }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Pure Brass Guarantee Box -->
+      <div style="background: var(--gold-soft); border-left: 4px solid var(--gold-primary); padding: 14px 18px; border-radius: 4px; font-size: 13px; color: #4A391A;">
+        <strong>KR Peetal Authenticity Guarantee:</strong> Each item is crafted from solid virgin brass, carrying authentic heft, natural metallic antimicrobial properties, and a warm golden glow.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Description & Brass Care Tabs -->
+  <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 32px; margin-bottom: 60px;">
+    <h2 class="font-serif" style="font-size: 24px; color: var(--maroon-primary); margin-bottom: 14px;">
+      Sacred Details & Craftsmanship
+    </h2>
+    <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px;">
+      {{ product.description }}
+    </p>
+
+    <h3 class="font-serif" style="font-size: 20px; color: var(--maroon-primary); margin-bottom: 10px;">
+      Brass Care & Longevity (Peetal Rakhrakhaav)
+    </h3>
+    <ul style="font-size: 14px; color: var(--text-secondary); line-height: 1.7; padding-left: 20px;">
+      <li>Wash gently with lemon juice & salt or Pitambari powder to restore its mirror-like golden radiance.</li>
+      <li>Rinse thoroughly with clean water and dry immediately with a soft cotton cloth to avoid water spots.</li>
+      <li>Pure brass naturally develops an auspicious sacred patina over time, which can easily be polished back to a brilliant shine.</li>
+    </ul>
+  </div>
+
+  <!-- Related Products -->
+  {% if related_products %}
+    <div>
+      <div class="section-header" style="text-align: left; margin-bottom: 24px;">
+        <h2 class="section-title" style="font-size: 28px;">Related Sacred Essentials</h2>
+      </div>
+      <div class="product-grid">
+        {% for rel in related_products %}
+          <div class="product-card">
+            <div class="card-image-wrap">
+              <a href="{% url 'product_detail' rel.slug %}">
+                <img src="{{ rel.image_url }}" alt="{{ rel.name }}" class="product-thumb">
+              </a>
+            </div>
+            <div class="card-body">
+              <div class="card-category">{{ rel.category.name }}</div>
+              <h3 class="card-title"><a href="{% url 'product_detail' rel.slug %}">{{ rel.name }}</a></h3>
+              <div class="card-spec">{{ rel.subtitle_spec }}</div>
+              <div class="card-price-row">
+                <span class="price-current">₹{{ rel.price }}</span>
+              </div>
+              <button type="button" class="btn-make-yours js-add-to-cart" data-product-id="{{ rel.id }}">
+                Make It Yours
+              </button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Order #{{ order.order_number }} | KR Peetal INDIA{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px 70px; max-width: 850px;">
+
+  <!-- Header -->
+  <div style="margin-bottom: 30px;">
+    <a href="{% url 'orders' %}" style="font-size: 13px; color: var(--blue-primary); font-weight: 600;">← Back to Orders</a>
+    <h1 class="font-serif" style="font-size: 32px; color: var(--blue-deep); margin-top: 8px; margin-bottom: 4px;">
+      Tracking Order #{{ order.order_number }}
+    </h1>
+    <div style="font-size: 13.5px; color: var(--text-secondary);">
+      Placed on {{ order.created_at|date:"d M Y, h:i A" }} · Courier: <strong>{{ order.courier_name }}</strong> · Tracking ID: <strong>{{ order.tracking_number|default:"Generating..." }}</strong>
+    </div>
+  </div>
+
+  <!-- Stepper Card -->
+  <div class="form-card" style="margin-bottom: 30px; padding: 35px 24px;">
+    
+    <div class="tracking-stepper">
+      <!-- Step 1: Confirmed -->
+      <div class="tracking-step {% if order.status_step > 1 %}completed{% elif order.status_step == 1 %}active{% endif %}">
+        <div class="step-indicator">
+          {% if order.status_step > 1 %}✓{% else %}1{% endif %}
+        </div>
+        <div class="step-title">Order Confirmed</div>
+        <div class="step-subtitle">Payment Verified</div>
+      </div>
+
+      <!-- Step 2: Handcrafted & Packed -->
+      <div class="tracking-step {% if order.status_step > 2 %}completed{% elif order.status_step == 2 %}active{% endif %}">
+        <div class="step-indicator">
+          {% if order.status_step > 2 %}✓{% else %}2{% endif %}
+        </div>
+        <div class="step-title">Handcrafted & Packed</div>
+        <div class="step-subtitle">Ritual Inspection</div>
+      </div>
+
+      <!-- Step 3: Dispatched -->
+      <div class="tracking-step {% if order.status_step > 3 %}completed{% elif order.status_step == 3 %}active{% endif %}">
+        <div class="step-indicator">
+          {% if order.status_step > 3 %}✓{% else %}3{% endif %}
+        </div>
+        <div class="step-title">Dispatched</div>
+        <div class="step-subtitle">{{ order.courier_name }}</div>
+      </div>
+
+      <!-- Step 4: Out for Delivery -->
+      <div class="tracking-step {% if order.status_step > 4 %}completed{% elif order.status_step == 4 %}active{% endif %}">
+        <div class="step-indicator">
+          {% if order.status_step > 4 %}✓{% else %}4{% endif %}
+        </div>
+        <div class="step-title">Out for Delivery</div>
+        <div class="step-subtitle">Arriving Today</div>
+      </div>
+
+      <!-- Step 5: Delivered -->
+      <div class="tracking-step {% if order.status_step == 5 %}completed active{% endif %}">
+        <div class="step-indicator">
+          {% if order.status_step == 5 %}✓{% else %}5{% endif %}
+        </div>
+        <div class="step-title">Delivered</div>
+        <div class="step-subtitle">To Your Mandir</div>
+      </div>
+    </div>
+
+    <!-- Live Status Description Banner -->
+    <div style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px 22px; margin-top: 35px; display: flex; align-items: center; gap: 16px;">
+      <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--gold-soft); color: var(--gold-dark); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+        ✦
+      </div>
+      <div>
+        <div style="font-weight: 700; font-size: 14.5px; color: var(--maroon-primary);">
+          Current Status: {{ order.get_status_display }}
+        </div>
+        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">
+          {% if order.status == 'ORDER_CONFIRMED' %}
+            Your order has been received and confirmed. Our artisans are preparing your pure brass items.
+          {% elif order.status == 'HANDCRAFTED_PACKED' %}
+            Your brassware has undergone quality and purity inspection and is sealed in protective packaging.
+          {% elif order.status == 'DISPATCHED' %}
+            Handed over to {{ order.courier_name }} with tracking code {{ order.tracking_number }}.
+          {% elif order.status == 'OUT_FOR_DELIVERY' %}
+            The courier courier executive is on the way to your delivery address.
+          {% elif order.status == 'DELIVERED' %}
+            Successfully delivered to your home. May it bring auspicious blessings to your temple.
+          {% else %}
+            Order status updated.
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Delivery Info & Items -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <div class="form-card">
+      <h3 class="font-serif" style="font-size: 18px; color: var(--maroon-primary); margin-bottom: 12px; border-bottom: 1px solid var(--border-light); padding-bottom: 6px;">
+        Destination Mandir Address
+      </h3>
+      <div style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;">
+        <strong style="color: var(--text-primary);">{{ order.full_name }}</strong><br>
+        {{ order.address_line1 }}<br>
+        {% if order.address_line2 %}{{ order.address_line2 }}<br>{% endif %}
+        {{ order.city }}, {{ order.state }} - {{ order.postal_code }}<br>
+        Phone: {{ order.phone }}
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3 class="font-serif" style="font-size: 18px; color: var(--maroon-primary); margin-bottom: 12px; border-bottom: 1px solid var(--border-light); padding-bottom: 6px;">
+        Items in This Package
+      </h3>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        {% for item in order.items.all %}
+          <div style="display: flex; justify-content: space-between; font-size: 13.5px;">
+            <span style="color: var(--text-primary);">{{ item.quantity }}x {{ item.product_name }}</span>
+            <span style="font-weight: 600;">₹{{ item.item_total }}</span>
+          </div>
+        {% endfor %}
+        <div style="border-top: 1px solid var(--border-light); padding-top: 8px; margin-top: 4px; display: flex; justify-content: space-between; font-weight: 700; color: var(--maroon-primary);">
+          <span>Total Paid</span>
+          <span>₹{{ order.total_amount }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

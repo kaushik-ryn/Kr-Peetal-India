@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account | KR Peetal INDIA{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 50px 20px 80px; max-width: 520px;">
+
+  <div class="form-card" style="padding: 35px 30px;">
+    
+    <div style="text-align: center; margin-bottom: 24px;">
+      <img src="{% static 'images/logo_transparent.png' %}" alt="KR Peetal INDIA" style="height: 48px; margin: 0 auto 12px; object-fit: contain; background: transparent;">
+      <h1 class="font-serif" style="font-size: 28px; color: var(--blue-deep); margin-bottom: 4px;">Join KR Peetal INDIA</h1>
+      <p style="color: var(--text-secondary); font-size: 13.5px;">Create an account for faster checkout, order tracking, and exclusive brassware offers.</p>
+    </div>
+
+    {% if form.errors %}
+      <div style="background: #FEE2E2; border-left: 4px solid #DC2626; color: #991B1B; padding: 10px 14px; font-size: 13px; border-radius: 4px; margin-bottom: 18px;">
+        {% for field, errors in form.errors.items %}
+          <div><strong>{{ field|title }}:</strong> {{ errors|striptags }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">First Name *</label>
+          {{ form.first_name }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address *</label>
+        {{ form.email }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Username *</label>
+        {{ form.username }}
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          {{ form.password }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password *</label>
+          {{ form.confirm_password }}
+        </div>
+      </div>
+
+      <button type="submit" class="btn-make-yours" style="width: 100%; padding: 12px; font-size: 14.5px; margin-top: 10px;">
+        Create My Account
+      </button>
+    </form>
+
+    <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-color); text-align: center; font-size: 13.5px; color: var(--text-secondary);">
+      Already have an account? 
+      <a href="{% url 'login' %}" style="color: var(--maroon-primary); font-weight: 600; text-decoration: underline;">Sign In</a>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

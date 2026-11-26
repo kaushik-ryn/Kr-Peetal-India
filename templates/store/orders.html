@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order History & Tracking | KR Peetal INDIA{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px 70px; max-width: 900px;">
+
+  <div style="text-align: center; margin-bottom: 35px;">
+    <h1 class="font-serif" style="font-size: 36px; color: var(--blue-deep); margin-bottom: 6px;">Customer Orders & Tracking</h1>
+    <p style="color: var(--text-secondary); font-size: 14.5px;">Track delivery progress and view past sacred brass purchases.</p>
+  </div>
+
+  <!-- Guest / Instant Order Tracking Form -->
+  <div class="form-card" style="margin-bottom: 35px; background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F5 100%);">
+    <h2 class="font-serif" style="font-size: 20px; color: var(--blue-deep); margin-bottom: 6px;">
+      Quick Track Order
+    </h2>
+    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+      Enter your Order ID (found in your confirmation email/SMS) to check current shipment status.
+    </p>
+
+    <form action="{% url 'orders' %}" method="GET" style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <input 
+        type="text" 
+        name="order_id" 
+        class="form-input" 
+        placeholder="e.g. KRP-4F2A9B1C" 
+        value="{{ lookup_query }}"
+        style="flex: 1; min-width: 220px;"
+        required
+      >
+      <input 
+        type="text" 
+        name="phone" 
+        class="form-input" 
+        placeholder="Phone number (optional)" 
+        style="width: 200px;"
+      >
+      <button type="submit" class="btn-make-yours" style="width: auto; padding: 10px 24px;">
+        Track Status →
+      </button>
+    </form>
+
+    <!-- Lookup Result Banner if found -->
+    {% if lookup_order %}
+      <div style="margin-top: 20px; padding: 16px; background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--gold-dark);">ORDER FOUND</div>
+          <div style="font-size: 16px; font-weight: 700; color: var(--maroon-primary);">#{{ lookup_order.order_number }}</div>
+          <div style="font-size: 13px; color: var(--text-secondary);">Placed on {{ lookup_order.created_at|date:"d M Y" }} · Total: ₹{{ lookup_order.total_amount }}</div>
+        </div>
+        <div>
+          <a href="{% url 'track_order' lookup_order.order_number %}" class="btn-primary-gold" style="padding: 8px 18px; font-size: 13px;">
+            View Live Tracking Timeline →
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Authenticated User Order History -->
+  {% if request.user.is_authenticated %}
+    <h2 class="font-serif" style="font-size: 24px; color: var(--maroon-primary); margin-bottom: 18px;">
+      Your Order History
+    </h2>
+
+    {% if user_orders %}
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for order in user_orders %}
+          <div class="form-card" style="padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 12px; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <span style="font-size: 16px; font-weight: 700; color: var(--maroon-primary);">#{{ order.order_number }}</span>
+                <span style="font-size: 13px; color: var(--text-muted); margin-left: 10px;">{{ order.created_at|date:"d M Y, h:i A" }}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: {% if order.status == 'DELIVERED' %}#DCFCE7; color: #15803d;{% else %}#FEF3C7; color: #92400E;{% endif %}">
+                  {{ order.get_status_display }}
+                </span>
+                <span style="font-weight: 700; font-size: 15px;">₹{{ order.total_amount }}</span>
+              </div>
+            </div>
+
+            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
+              {% for item in order.items.all %}
+                {{ item.quantity }}x {{ item.product_name }}{% if not forloop.last %}, {% endif %}
+              {% endfor %}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
+              <span style="color: var(--text-muted);">
+                Tracking Ref: <strong>{{ order.tracking_number|default:"Pending Dispatch" }}</strong>
+              </span>
+              <a href="{% url 'track_order' order.order_number %}" style="font-weight: 600; color: var(--maroon-primary); text-decoration: underline;">
+                Track Shipment Details →
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="text-align: center; padding: 40px; background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+        <p style="color: var(--text-secondary); margin-bottom: 14px;">You haven't placed any orders yet with this account.</p>
+        <a href="{% url 'shop' %}" class="btn-primary-gold" style="padding: 10px 24px; font-size: 13.5px;">Explore Products</a>
+      </div>
+    {% endif %}
+  {% else %}
+    <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; text-align: center;">
+      <h3 class="font-serif" style="font-size: 20px; color: var(--maroon-primary); margin-bottom: 8px;">Have an Account?</h3>
+      <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 16px;">Sign in to view your full past order history, saved addresses, and active shipments.</p>
+      <a href="{% url 'login' %}?next={% url 'orders' %}" class="btn-secondary-outline">Sign In to Account</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shop the Collection | KR Peetal INDIA Pure Brassware{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px 60px;">
+
+  <!-- Header & Breadcrumbs -->
+  <div style="text-align: center; margin-bottom: 30px;">
+    <div class="hero-subtitle-tag" style="margin-bottom: 8px;">
+      <span>{% if selected_category %}{{ selected_category.name }}{% else %}Complete Sacred Collection{% endif %}</span>
+    </div>
+    <h1 class="font-serif" style="font-size: 38px; color: var(--blue-deep); margin-bottom: 8px;">
+      {% if selected_category %}{{ selected_category.name }}{% else %}Shop Pure Brass Essentials{% endif %}
+    </h1>
+    <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto; font-size: 14.5px;">
+      {% if selected_category.description %}{{ selected_category.description }}{% else %}Handcrafted sacred brass utensils, kalash, diyas, pooja thalis and temple accessories designed for devotion and lasting generations.{% endif %}
+    </p>
+  </div>
+
+  <!-- Filter & Sorting Bar -->
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+    
+    <!-- Category Pills -->
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+      <a href="{% url 'shop' %}" class="category-pill {% if not selected_category %}active{% endif %}">
+        All Items ({{ products.count }})
+      </a>
+      {% for cat in categories %}
+        <a href="{% url 'shop' %}?category={{ cat.slug }}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="category-pill {% if selected_category and selected_category.slug == cat.slug %}active{% endif %}">
+          {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <!-- Sort Dropdown -->
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <label for="sort-select" style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Sort By:</label>
+      <select 
+        id="sort-select" 
+        class="form-input" 
+        style="width: auto; padding: 6px 12px; font-size: 13px;"
+        onchange="location = this.value;"
+      >
+        <option value="{% url 'shop' %}?{% if selected_category %}category={{ selected_category.slug }}&{% endif %}sort=featured" {% if sort_by == 'featured' %}selected{% endif %}>Featured</option>
+        <option value="{% url 'shop' %}?{% if selected_category %}category={{ selected_category.slug }}&{% endif %}sort=bestseller" {% if sort_by == 'bestseller' %}selected{% endif %}>Best Sellers</option>
+        <option value="{% url 'shop' %}?{% if selected_category %}category={{ selected_category.slug }}&{% endif %}sort=newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest</option>
+        <option value="{% url 'shop' %}?{% if selected_category %}category={{ selected_category.slug }}&{% endif %}sort=price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+        <option value="{% url 'shop' %}?{% if selected_category %}category={{ selected_category.slug }}&{% endif %}sort=price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        <div class="product-card">
+          <div class="card-image-wrap">
+            {% if product.discount_percentage > 0 %}
+              <div class="card-badge-discount">-{{ product.discount_percentage }}%</div>
+            {% endif %}
+            {% if product.is_new %}
+              <div class="card-badge-new">NEW</div>
+            {% elif product.is_bestseller %}
+              <div class="card-badge-new" style="background: #5c1417;">BESTSELLER</div>
+            {% endif %}
+
+            <a href="{% url 'product_detail' product.slug %}" style="display:flex; justify-content:center; width:100%; height:100%; align-items:center;">
+              <img src="{{ product.image_url }}" alt="{{ product.name }}">
+            </a>
+          </div>
+          <div class="card-body">
+            <div class="card-category">{{ product.category.name }}</div>
+            <h3 class="card-title">
+              <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+            </h3>
+            <div class="card-spec">{{ product.subtitle_spec }}</div>
+            <div class="card-price-row">
+              <span class="price-current">₹{{ product.price }}</span>
+              {% if product.original_price > product.price %}
+                <span class="price-original">₹{{ product.original_price }}</span>
+              {% endif %}
+            </div>
+            <button 
+              type="button" 
+              class="btn-make-yours js-add-to-cart" 
+              data-product-id="{{ product.id }}"
+              title="Add to Sacred Bag"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+              <span>Make It Yours</span>
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="text-align: center; padding: 60px 20px; background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+      <h3 class="font-serif" style="font-size: 24px; color: var(--maroon-primary); margin-bottom: 8px;">No items found</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">Try switching categories or clearing search filters.</p>
+      <a href="{% url 'shop' %}" class="btn-primary-gold">View All Products</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
